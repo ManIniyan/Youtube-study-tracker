@@ -1,0 +1,306 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>Lumina Study Tracker - Interactive YouTube Timeline Planner</title>
+  <meta name="description" content="Lumina Study Tracker is a premium interactive learning hub. Parse YouTube chapters, track timeline tasks, take timestamped notes, and monitor study progress in real time.">
+  
+  <!-- Google Fonts -->
+  <link rel="preconnect" href="https://fonts.googleapis.com">
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+  <link href="https://fonts.googleapis.com/css2?family=Inter:wght@300;400;500;600;700&family=Outfit:wght@400;500;600;700;800&display=swap" rel="stylesheet">
+  
+  <!-- FontAwesome Icons -->
+  <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.4.0/css/all.min.css">
+  
+  <!-- Custom Stylesheet -->
+  <link rel="stylesheet" href="style.css">
+  
+  <!-- PWA Manifest & Colors -->
+  <link rel="manifest" href="manifest.json">
+  <meta name="theme-color" content="#6366f1">
+</head>
+<body>
+  <!-- Ambient background glow elements -->
+  <div class="ambient-glow glow-1"></div>
+  <div class="ambient-glow glow-2"></div>
+
+  <div class="app-container">
+    <!-- Header -->
+    <header class="app-header">
+      <div class="header-logo">
+        <div class="logo-icon">
+          <i class="fa-solid fa-graduation-cap"></i>
+        </div>
+        <div class="logo-text">
+          <h1>Lumina</h1>
+          <span class="logo-tagline">Study & Work Tracker</span>
+        </div>
+      </div>
+      <button class="btn btn-primary btn-sm" id="btnInstallApp" style="display: none; margin-right: 8px;">
+        <i class="fa-solid fa-download"></i> Install App
+      </button>
+      <div class="header-stats" id="globalStats">
+        <div class="stat-badge">
+          <span class="stat-label">Active Session</span>
+          <span class="stat-value" id="currentSessionTitle">Loading...</span>
+        </div>
+        <div class="stat-badge">
+          <span class="stat-label">Overall Progress</span>
+          <span class="stat-value" id="globalProgressPercent">0%</span>
+        </div>
+      </div>
+    </header>
+
+    <!-- Main Workspace -->
+    <main class="workspace-grid">
+      
+      <!-- Left Column: Video Input, Player, and Notes -->
+      <section class="workspace-column left-column">
+        
+        <!-- URL & Description Input Card -->
+        <article class="glass-card input-card">
+          <div class="card-header">
+            <div class="card-title-container">
+              <i class="fa-solid fa-link card-icon icon-cyan"></i>
+              <h2>Import Study Source</h2>
+            </div>
+            <button class="btn btn-icon-only" id="btnToggleInputCollapse" title="Collapse Panel">
+              <i class="fa-solid fa-chevron-up"></i>
+            </button>
+          </div>
+          
+          <div class="card-body" id="inputCardBody">
+            <div class="form-group">
+              <label for="youtubeUrl">YouTube Video Link</label>
+              <div class="input-with-button">
+                <input type="text" id="youtubeUrl" placeholder="https://www.youtube.com/watch?v=..." aria-label="YouTube Video URL">
+                <button class="btn btn-primary" id="btnLoadVideo">Load</button>
+              </div>
+            </div>
+
+            <div class="form-group">
+              <div class="label-with-action">
+                <label for="videoDescription">Paste Video Description / Timestamps</label>
+                <button class="btn btn-link btn-xs" id="btnLoadSampleDesc">Load Sample</button>
+              </div>
+              <textarea id="videoDescription" placeholder="Paste YouTube description here to auto-parse chapters. E.g.:&#10;00:00 - Introduction&#10;05:15 - Variable Declarations&#10;12:30 - Array Methods" rows="4"></textarea>
+            </div>
+            
+            <div class="action-row">
+              <button class="btn btn-secondary btn-full" id="btnParseChapters">
+                <i class="fa-solid fa-wand-magic-sparkles"></i> Parse Description Chapters
+              </button>
+            </div>
+          </div>
+        </article>
+
+        <!-- Player Card -->
+        <article class="glass-card player-card">
+          <div class="card-header">
+            <div class="card-title-container">
+              <i class="fa-solid fa-circle-play card-icon icon-purple"></i>
+              <h2 id="playerVideoTitle">Interactive Video Player</h2>
+            </div>
+          </div>
+          <div class="card-body no-padding">
+            <div class="video-ratio-box">
+              <!-- YouTube player placeholder -->
+              <div id="youtubePlayerPlaceholder">
+                <div class="player-fallback-content">
+                  <i class="fa-brands fa-youtube fallback-logo"></i>
+                  <p>Input a YouTube URL above to initialize the workspace</p>
+                </div>
+              </div>
+            </div>
+          </div>
+        </article>
+
+        <!-- Note Taking Card -->
+        <article class="glass-card notes-card">
+          <div class="card-header">
+            <div class="card-title-container">
+              <i class="fa-solid fa-pen-nib card-icon icon-pink"></i>
+              <h2>Time-Synced Notebook</h2>
+            </div>
+            <div class="badge badge-purple" id="currentTimeBadge">00:00</div>
+          </div>
+          <div class="card-body">
+            <div class="note-input-container">
+              <textarea id="noteText" placeholder="Write a note synced to the current video playback time... (Press Enter to save)" rows="2"></textarea>
+              <button class="btn btn-accent" id="btnAddNote" title="Add Note">
+                <i class="fa-solid fa-plus"></i> Add Note
+              </button>
+            </div>
+
+            <div class="notes-list-wrapper">
+              <div class="search-filter-row">
+                <i class="fa-solid fa-magnifying-glass search-icon"></i>
+                <input type="text" id="searchNotesInput" placeholder="Search notes..." aria-label="Search notes">
+              </div>
+              <div class="notes-list-empty" id="notesListEmpty">
+                <i class="fa-regular fa-note-sticky"></i>
+                <p>No notes recorded yet. Type above to save observations synced to the timeline.</p>
+              </div>
+              <ul class="notes-list" id="notesList">
+                <!-- Notes injected here -->
+              </ul>
+            </div>
+          </div>
+        </article>
+
+      </section>
+
+      <!-- Right Column: Interactive Checklist & Session Manager -->
+      <section class="workspace-column right-column">
+
+        <!-- Playlist / Sessions Tracker Sheet -->
+        <article class="glass-card tracker-card">
+          <div class="card-header">
+            <div class="card-title-container">
+              <i class="fa-solid fa-table-list card-icon icon-neon"></i>
+              <h2>Study Timeline Checklist</h2>
+            </div>
+            <div class="header-actions">
+              <button class="btn btn-secondary btn-sm" id="btnAddTask" title="Add Task Manually">
+                <i class="fa-solid fa-plus-circle"></i> Add Task
+              </button>
+              <button class="btn btn-secondary btn-sm btn-icon-only" id="btnClearTasks" title="Clear all tasks">
+                <i class="fa-solid fa-trash-can"></i>
+              </button>
+            </div>
+          </div>
+          
+          <div class="card-body flex-column-container">
+            <!-- Progress Section -->
+            <div class="progress-section">
+              <div class="progress-label-row">
+                <span id="trackerProgressCount">0 of 0 tasks completed</span>
+                <span class="progress-percentage-label" id="trackerProgressPercent">0%</span>
+              </div>
+              <div class="progress-bar-container">
+                <div class="progress-bar-fill" id="trackerProgressBar"></div>
+              </div>
+            </div>
+
+            <!-- Search & Filter tasks -->
+            <div class="table-controls-row">
+              <div class="search-filter-row flex-grow">
+                <i class="fa-solid fa-magnifying-glass search-icon"></i>
+                <input type="text" id="searchTasksInput" placeholder="Filter tasks/chapters..." aria-label="Filter tasks">
+              </div>
+              <div class="filter-buttons">
+                <button class="btn btn-tab active" data-filter="all">All</button>
+                <button class="btn btn-tab" data-filter="active">Active</button>
+                <button class="btn btn-tab" data-filter="completed">Done</button>
+              </div>
+            </div>
+
+            <!-- Task Checklist Table -->
+            <div class="table-scroll-container">
+              <table class="study-table" id="studyTable">
+                <thead>
+                  <tr>
+                    <th width="48px">Done</th>
+                    <th width="90px">Timeline</th>
+                    <th>Chapter & Study Module</th>
+                    <th width="70px" class="text-right">Actions</th>
+                  </tr>
+                </thead>
+                <tbody id="studyTableBody">
+                  <!-- Dynamic rows go here -->
+                </tbody>
+              </table>
+              
+              <!-- Empty state for Checklist -->
+              <div class="checklist-empty" id="checklistEmpty">
+                <i class="fa-solid fa-clipboard-list"></i>
+                <p>No study tasks loaded. Paste a video description to parse or click "Add Task" to create custom check-ins.</p>
+              </div>
+            </div>
+          </div>
+        </article>
+
+        <!-- Saved Sessions & History Card -->
+        <article class="glass-card history-card">
+          <div class="card-header">
+            <div class="card-title-container">
+              <i class="fa-solid fa-clock-rotate-left card-icon icon-yellow"></i>
+              <h2>Saved Study Sessions</h2>
+            </div>
+          </div>
+          <div class="card-body">
+            <div class="sessions-list-wrapper">
+              <div class="sessions-empty" id="sessionsEmpty">
+                <i class="fa-solid fa-bookmark"></i>
+                <p>Your saved tracking sessions will appear here.</p>
+              </div>
+              <ul class="sessions-list" id="sessionsList">
+                <!-- Dynamic sessions list -->
+              </ul>
+            </div>
+          </div>
+        </article>
+
+      </section>
+
+    </main>
+
+    <!-- Footer -->
+    <footer class="app-footer">
+      <p>&copy; 2026 Lumina Study Hub. Designed for focused learning.</p>
+      <div class="footer-links">
+        <a href="#" id="btnResetAll"><i class="fa-solid fa-rotate-left"></i> Reset App Data</a>
+        <span class="divider">|</span>
+        <a href="#" id="btnExportData"><i class="fa-solid fa-file-export"></i> Export JSON</a>
+      </div>
+    </footer>
+  </div>
+
+  <!-- Modal for Adding/Editing Task -->
+  <div class="modal-overlay" id="taskModal">
+    <div class="glass-card modal-content">
+      <div class="card-header">
+        <h3 id="modalTitle">Add Study Task</h3>
+        <button class="btn btn-icon-only btn-close-modal" id="btnCloseModal">
+          <i class="fa-solid fa-xmark"></i>
+        </button>
+      </div>
+      <div class="card-body">
+        <input type="hidden" id="editTaskIndex">
+        
+        <div class="form-group">
+          <label for="modalTaskTitle">Task / Chapter Title</label>
+          <input type="text" id="modalTaskTitle" placeholder="e.g., Understanding Async/Await" required>
+        </div>
+
+        <div class="form-row">
+          <div class="form-group half-width">
+            <label for="modalTaskTime">Timestamp (e.g., 12:34 or 1:05:20)</label>
+            <input type="text" id="modalTaskTime" placeholder="MM:SS or HH:MM:SS" required>
+          </div>
+          <div class="form-group half-width flex-align-end">
+            <label class="custom-checkbox-container">
+              <input type="checkbox" id="modalTaskCompleted">
+              <span class="custom-checkbox-marker"></span>
+              Mark as completed
+            </label>
+          </div>
+        </div>
+
+        <div class="modal-action-row">
+          <button class="btn btn-secondary btn-close-modal" id="btnCancelModal">Cancel</button>
+          <button class="btn btn-primary" id="btnSaveModal">Save Task</button>
+        </div>
+      </div>
+    </div>
+  </div>
+
+  <!-- Load YouTube Player API -->
+  <script src="https://www.youtube.com/iframe_api"></script>
+  
+  <!-- App JavaScript -->
+  <script src="app.js"></script>
+</body>
+</html>
